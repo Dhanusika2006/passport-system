@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Passport Automation System</title>
+
+<style>
+
+body{
+    margin:0;
+    padding:0;
+    font-family:Arial, sans-serif;
+    background:#f0f2f5;
+}
+
+header{
+    background:#003366;
+    color:white;
+    padding:15px;
+    text-align:center;
+    font-size:28px;
+    font-weight:bold;
+}
+
+.container{
+    width:90%;
+    max-width:500px;
+    background:white;
+    margin:30px auto;
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0px 0px 10px rgba(0,0,0,0.2);
+}
+
+h2{
+    text-align:center;
+    color:#003366;
+}
+
+input, textarea, select{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:1px solid #ccc;
+    border-radius:5px;
+    font-size:16px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    background:#003366;
+    color:white;
+    border:none;
+    border-radius:5px;
+    margin-top:15px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0055aa;
+}
+
+.hidden{
+    display:none;
+}
+
+table{
+    width:100%;
+    margin-top:20px;
+    border-collapse:collapse;
+}
+
+table, th, td{
+    border:1px solid #ccc;
+}
+
+th{
+    background:#003366;
+    color:white;
+}
+
+th, td{
+    padding:10px;
+    text-align:center;
+}
+
+.success{
+    color:green;
+    font-weight:bold;
+    text-align:center;
+    margin-top:15px;
+}
+
+.nav-buttons{
+    display:flex;
+    gap:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    Passport Automation System
+</header>
+
+<!-- HOME PAGE -->
+
+<div class="container" id="homePage">
+
+    <h2>Welcome</h2>
+
+    <button onclick="showPage('registerPage')">Register</button>
+
+    <button onclick="showPage('loginPage')">Login</button>
+
+</div>
+
+<!-- REGISTER PAGE -->
+
+<div class="container hidden" id="registerPage">
+
+    <h2>User Registration</h2>
+
+    <input type="text" id="regName" placeholder="Enter Name">
+
+    <input type="email" id="regEmail" placeholder="Enter Email">
+
+    <input type="password" id="regPassword" placeholder="Enter Password">
+
+    <button onclick="registerUser()">Register</button>
+
+    <button onclick="showPage('homePage')">Back</button>
+
+</div>
+
+<!-- LOGIN PAGE -->
+
+<div class="container hidden" id="loginPage">
+
+    <h2>User Login</h2>
+
+    <input type="email" id="loginEmail" placeholder="Enter Email">
+
+    <input type="password" id="loginPassword" placeholder="Enter Password">
+
+    <button onclick="loginUser()">Login</button>
+
+    <button onclick="showPage('homePage')">Back</button>
+
+</div>
+
+<!-- DASHBOARD -->
+
+<div class="container hidden" id="dashboardPage">
+
+    <h2>User Dashboard</h2>
+
+    <button onclick="showPage('applyPage')">Apply Passport</button>
+
+    <button onclick="showPage('statusPage')">Check Status</button>
+
+    <button onclick="logout()">Logout</button>
+
+</div>
+
+<!-- APPLY PAGE -->
+
+<div class="container hidden" id="applyPage">
+
+    <h2>Passport Application Form</h2>
+
+    <input type="text" id="fullName" placeholder="Full Name">
+
+    <input type="date" id="dob">
+
+    <textarea id="address" placeholder="Address"></textarea>
+
+    <input type="text" id="aadhaar" placeholder="Aadhaar Number">
+
+    <select id="passportType">
+        <option>Normal Passport</option>
+        <option>Tatkal Passport</option>
+    </select>
+
+    <button onclick="submitApplication()">Submit Application</button>
+
+    <button onclick="showPage('dashboardPage')">Back</button>
+
+    <div class="success" id="successMessage"></div>
+
+</div>
+
+<!-- STATUS PAGE -->
+
+<div class="container hidden" id="statusPage">
+
+    <h2>Application Status</h2>
+
+    <table>
+
+        <tr>
+            <th>Name</th>
+            <td id="statusName"></td>
+        </tr>
+
+        <tr>
+            <th>Aadhaar</th>
+            <td id="statusAadhaar"></td>
+        </tr>
+
+        <tr>
+            <th>Passport Type</th>
+            <td id="statusType"></td>
+        </tr>
+
+        <tr>
+            <th>Status</th>
+            <td id="statusResult">Pending</td>
+        </tr>
+
+    </table>
+
+    <button onclick="showPage('dashboardPage')">Back</button>
+
+</div>
+
+<script>
+
+function showPage(pageId){
+
+    let pages = document.querySelectorAll('.container');
+
+    pages.forEach(page => {
+        page.classList.add('hidden');
+    });
+
+    document.getElementById(pageId).classList.remove('hidden');
+}
+
+function registerUser(){
+
+    let name = document.getElementById('regName').value;
+    let email = document.getElementById('regEmail').value;
+    let password = document.getElementById('regPassword').value;
+
+    if(name === "" || email === "" || password === ""){
+        alert("Please fill all fields");
+        return;
+    }
+
+    localStorage.setItem("email", email);
+    localStorage.setItem("password", password);
+
+    alert("Registration Successful");
+
+    showPage('loginPage');
+}
+
+function loginUser(){
+
+    let email = document.getElementById('loginEmail').value;
+    let password = document.getElementById('loginPassword').value;
+
+    let storedEmail = localStorage.getItem("email");
+    let storedPassword = localStorage.getItem("password");
+
+    if(email === storedEmail && password === storedPassword){
+
+        alert("Login Successful");
+
+        showPage('dashboardPage');
+
+    }else{
+
+        alert("Invalid Email or Password");
+    }
+}
+
+function submitApplication(){
+
+    let fullname = document.getElementById('fullName').value;
+    let dob = document.getElementById('dob').value;
+    let address = document.getElementById('address').value;
+    let aadhaar = document.getElementById('aadhaar').value;
+    let passportType = document.getElementById('passportType').value;
+
+    if(fullname === "" || dob === "" || address === "" || aadhaar === ""){
+        alert("Please fill all fields");
+        return;
+    }
+
+    localStorage.setItem("fullname", fullname);
+    localStorage.setItem("aadhaar", aadhaar);
+    localStorage.setItem("passportType", passportType);
+
+    document.getElementById("successMessage").innerHTML =
+    "Application Submitted Successfully";
+
+    document.getElementById("statusName").innerHTML = fullname;
+    document.getElementById("statusAadhaar").innerHTML = aadhaar;
+    document.getElementById("statusType").innerHTML = passportType;
+}
+
+function logout(){
+
+    alert("Logout Successful");
+
+    showPage('homePage');
+}
+
+</script>
+
+</body>
+</html>
